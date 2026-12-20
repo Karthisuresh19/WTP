@@ -7,6 +7,31 @@ This project is a research pipeline for detecting AI-generated images and attrib
 
 The repository contains code, configuration, tests, documentation, and report material. Datasets, model checkpoints, generated images, virtual environments, and large run artifacts are external assets and are not committed.
 
+
+## My contributions
+
+This is a fork of [mudit13/WTP](https://github.com/mudit13/WTP), a five-person Digital Engineering Project at OVGU Magdeburg (summer 2026, graded 1.0). The pipeline detects AI-generated face images and attributes each fake to one of eight generators, building on DE-FAKE (Sha et al.). Everything below is work I did myself; the rest of the repository is a team effort. All experiments ran on the course GPU server inside a Docker container, and my changes on the server were committed through a teammate's account.
+
+**Frequency-based detector (DCT + SVM).** I wrote the frequency-domain baseline: log-DCT features from each image, classified with a linear SVM in scikit-learn. On the shared 435-image test set it reached 0.608 balanced accuracy, against 0.519 for DE-FAKE run zero-shot. The comparison isn't like-for-like (the SVM was trained on our data, DE-FAKE wasn't), and the report says so.
+Code: [`scripts/dct_extract_features.py`](scripts/dct_extract_features.py), [`scripts/dct_svm.py`](scripts/dct_svm.py)
+
+**DE-FAKE zero-shot evaluation.** I ran the pretrained DE-FAKE detector on all 2,154 curated images (Table 3 in the report). It caught nearly every diffusion fake but only 51% of StyleGAN3 images, and it labelled most real photos as fake: only 290 of 1,022 were classified correctly.
+Code: [`scripts/run_defake_batch.py`](scripts/run_defake_batch.py), [`scripts/score_defake_detection.py`](scripts/score_defake_detection.py)
+
+**Catching a data leak.** Real and fake images differed in file format and size, so a model could separate them without looking at a single pixel. A metadata-only classifier reached 0.857 AUROC. After standardising every image (aspect-preserving resize, saved as PNG), it fell to chance (0.50), so the models had to learn from image content.
+Code: [`scripts/metadata_confound_probe.py`](scripts/metadata_confound_probe.py), [`scripts/prepare_variants.py`](scripts/prepare_variants.py)
+
+**Refining the study design.** As the design evolved, I suggested treating all real photos as one class instead of four separate sources, since a real photo has no generator to attribute it to. After discussing it with our supervisor, the final design used one real class plus eight-way attribution of the fakes.
+Code: [`scripts/lib/attribution_taxonomy.py`](scripts/lib/attribution_taxonomy.py)
+
+**Evaluation and error analysis.** On 173 known fakes, the full pipeline got 103 completely right (59.5%): detection missed 54, and attribution was wrong on 16. Attribution on its own was right 87% of the time, so detection is the bottleneck. I traced most attribution errors to closely related generators (PGGAN v1 and v2, and FaceApp edits on FFHQ-like faces). In the leave-one-generator-out test, an unseen generator was still confidently assigned to a relative: PGGAN v1 went to PGGAN v2 96% of the time.
+Code: [`scripts/evaluate_cascade.py`](scripts/evaluate_cascade.py), [`scripts/leave_one_generator_out.py`](scripts/leave_one_generator_out.py), [`scripts/out_of_set_analysis.py`](scripts/out_of_set_analysis.py)
+
+**Robustness tests.** I re-ran the detector on JPEG-compressed, blurred, resized and sharpened versions of the test images. JPEG compression barely changed the result (balanced accuracy 0.584 at quality 30, 0.601 at quality 50, vs 0.608 clean), while blur and heavy downscaling pushed it close to chance.
+Code: [`scripts/robustness_perturb.py`](scripts/robustness_perturb.py)
+
+**Report.** I went through the final report to make sure every important result, decision and limitation was written down.
+
 ## Start here
 
 Use this reading order:
