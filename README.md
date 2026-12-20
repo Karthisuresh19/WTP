@@ -15,8 +15,7 @@ This is a fork of [mudit13/WTP](https://github.com/mudit13/WTP), a five-person D
 **Frequency-based detector (DCT + SVM).** I wrote the frequency-domain baseline: log-DCT features from each image, classified with a linear SVM in scikit-learn. On the shared 435-image test set it reached 0.608 balanced accuracy, against 0.519 for DE-FAKE run zero-shot. The comparison isn't like-for-like (the SVM was trained on our data, DE-FAKE wasn't), and the report says so.
 Code: [`scripts/dct_extract_features.py`](scripts/dct_extract_features.py), [`scripts/dct_svm.py`](scripts/dct_svm.py)
 
-**DE-FAKE zero-shot evaluation.** I ran the pretrained DE-FAKE detector on all 2,154 curated images (Table 3 in the report). It caught nearly every diffusion fake but only 51% of StyleGAN3 images, and it labelled most real photos as fake: only 290 of 1,022 were classified correctly.
-Code: [`scripts/run_defake_batch.py`](scripts/run_defake_batch.py), [`scripts/score_defake_detection.py`](scripts/score_defake_detection.py)
+**DE-FAKE zero-shot evaluation.** I ran the pretrained DE-FAKE detector on all 2,154 curated images (Table 3 in the report). It caught nearly every diffusion fake but only 51% of StyleGAN3 images, and it labelled most real photos as fake. Code: [`scripts/run_defake_batch.py`](scripts/run_defake_batch.py), [`scripts/score_defake_detection.py`](scripts/score_defake_detection.py)
 
 **Catching a data leak.** Real and fake images differed in file format and size, so a model could separate them without looking at a single pixel. A metadata-only classifier reached 0.857 AUROC. After standardising every image (aspect-preserving resize, saved as PNG), it fell to chance (0.50), so the models had to learn from image content.
 Code: [`scripts/metadata_confound_probe.py`](scripts/metadata_confound_probe.py), [`scripts/prepare_variants.py`](scripts/prepare_variants.py)
